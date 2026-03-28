@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Smarter AI — Salary Solution</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  /* ── RESET & BASE ──────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  :root {
+    --red-deep:   #7a0a0a;
+    --red-mid:    #b31a1a;
+    --red-bright: #d93030;
+    --orange:     #e8621a;
+    --amber:      #f0962a;
+    --cream:      #fdf0e0;
+    --glass-bg:   rgba(255,255,255,0.07);
+    --glass-bdr:  rgba(255,255,255,0.14);
+    --shadow:     0 32px 80px rgba(0,0,0,0.55);
+    --font-head:  'Bebas Neue', sans-serif;
+    --font-body:  'DM Sans', sans-serif;
+  }
+
+  body {
+    font-family: var(--font-body);
+    min-height: 100vh;
+    background: radial-gradient(ellipse 110% 90% at 60% -10%, #ff6929 0%, #c0241a 28%, #8b0c0c 55%, #450505 100%);
+    color: #fff;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ── SUNRAY BACKGROUND ─────────────────────────── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-conic-gradient(from 0deg at 50% -15%,
+      rgba(255,255,255,0.04) 0deg 6deg,
+      transparent 6deg 12deg);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* noise grain overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+    background-size: 180px;
+    opacity: .35;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page { position: relative; z-index: 1; }
+
+  /* ── NAVBAR ────────────────────────────────────── */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 40px;
+  }
+
+  .nav-pill {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    background: rgba(0,0,0,0.35);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 999px;
+    padding: 10px 10px 10px 10px;
+    backdrop-filter: blur(20px);
+  }
+
+  .nav-logo {
+    width: 38px; height: 38px;
+    background: #fff;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-family: var(--font-head);
+    font-size: 18px;
+    color: var(--red-bright);
+    flex-shrink: 0;
+  }
+
+  .nav-links { display: flex; gap: 28px; }
+  .nav-links a {
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: .06em;
+    color: rgba(255,255,255,0.75);
+    transition: color .2s;
+  }
+  .nav-links a:hover, .nav-links a.active { color: #fff; }
+
+  .nav-cta {
+    background: #fff;
+    color: #111;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 22px;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: .05em;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .nav-cta:hover { transform: scale(1.04); box-shadow: 0 6px 24px rgba(0,0,0,0.4); }
+
+  /* ── HERO ──────────────────────────────────────── */
+  .hero {
+    text-align: center;
+    padding: 40px 24px 0;
+    position: relative;
+  }
+
+  .trust-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+  }
+
+  .trust-avatars { display: flex; }
+  .trust-avatars span {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--red-mid);
+    overflow: hidden;
+    margin-left: -8px;
+    background: linear-gradient(135deg, #f0962a, #b31a1a);
+    display: grid; place-items: center;
+    font-size: 9px;
+    font-weight: 700;
+  }
+  .trust-avatars span:first-child { margin-left: 0; }
+
+  .hero-eyebrow {
+    font-family: var(--font-head);
+    font-size: clamp(52px, 10vw, 110px);
+    line-height: .95;
+    letter-spacing: .02em;
+    color: #fff;
+    text-shadow: 0 0 80px rgba(240,150,42,0.35);
+    animation: fadeUp .7s ease both;
+  }
+
+  .hero-title {
+    font-family: var(--font-head);
+    font-size: clamp(72px, 18vw, 200px);
+    line-height: .88;
+    letter-spacing: -.01em;
+    background: linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(255,200,180,0.4) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: fadeUp .7s .12s ease both;
+  }
+
+  .hero-sub {
+    margin-top: 16px;
+    font-size: 16px;
+    color: rgba(255,255,255,0.65);
+    font-weight: 300;
+    letter-spacing: .03em;
+    animation: fadeUp .7s .22s ease both;
+  }
+
+  /* glow orb */
+  .glow-orb {
+    position: absolute;
+    top: 30px; left: 50%;
+    transform: translateX(-50%);
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(240,120,30,0.35) 0%, transparent 70%);
+    pointer-events: none;
+    animation: pulse 4s ease-in-out infinite;
+    z-index: -1;
+  }
+
+  /* floating badge top-right */
+  .float-badge {
+    position: absolute;
+    top: 40px; right: clamp(20px, 8vw, 100px);
+    background: rgba(10,10,10,0.55);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px;
+    backdrop-filter: blur(16px);
+    padding: 14px 18px;
+    text-align: center;
+    font-size: 11px;
+    color: rgba(255,255,255,0.7);
+    animation: floatY 3s ease-in-out infinite;
+    line-height: 1.7;
+  }
+  .float-badge strong { display: block; font-size: 22px; color: #fff; font-family: var(--font-head); letter-spacing: .05em; }
+
+  /* ── FORM CARD ─────────────────────────────────── */
+  .form-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 48px 24px 80px;
+    animation: fadeUp .7s .35s ease both;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 600px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-bdr);
+    border-radius: 28px;
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    padding: 40px 36px;
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.1);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .card-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--orange), var(--amber));
+    display: grid; place-items: center;
+    font-size: 20px;
+    box-shadow: 0 8px 24px rgba(240,100,30,0.45);
+  }
+  .card-title { font-size: 18px; font-weight: 600; }
+  .card-subtitle { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+  /* GRID */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 8px; }
+  .field label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .field label svg { opacity: .6; }
+
+  .field select {
+    appearance: none;
+    -webkit-appearance: none;
+    background: rgba(0,0,0,0.30);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    color: #fff;
+    padding: 13px 40px 13px 16px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(255,255,255,0.5)' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+  }
+  .field select option { background: #2a0a0a; color: #fff; }
+  .field select:hover  { border-color: rgba(255,255,255,0.25); background-color: rgba(0,0,0,0.4); }
+  .field select:focus  {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px rgba(232,98,26,0.22);
+    background-color: rgba(0,0,0,0.4);
+  }
+
+  /* BUTTON */
+  .btn-predict {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 14px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: #fff;
+    background: linear-gradient(135deg, var(--red-bright) 0%, var(--orange) 55%, var(--amber) 100%);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform .2s, box-shadow .2s;
+    box-shadow: 0 10px 36px rgba(220,60,20,0.5);
+  }
+
+  .btn-predict::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.18) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .btn-predict:hover { transform: translateY(-2px); box-shadow: 0 16px 44px rgba(220,60,20,0.65); }
+  .btn-predict:hover::before { opacity: 1; }
+  .btn-predict:active { transform: translateY(0); }
+
+  /* shimmer sweep */
+  .btn-predict::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent);
+    transition: left .45s ease;
+  }
+  .btn-predict:hover::after { left: 140%; }
+
+  /* loading state */
+  .btn-predict.loading {
+    pointer-events: none;
+    background: linear-gradient(135deg, #7a1010, #b34410);
+  }
+
+  .spinner {
+    display: none;
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    margin: 0 auto;
+  }
+  .btn-predict.loading .btn-label { display: none; }
+  .btn-predict.loading .spinner   { display: block; }
+
+  /* OUTPUT */
+  .result-box {
+    margin-top: 24px;
+    padding: 24px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(240,100,20,0.2), rgba(180,20,20,0.2));
+    border: 1px solid rgba(240,100,20,0.35);
+    text-align: center;
+    display: none;
+    animation: popIn .45s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  .result-box.visible { display: block; }
+
+  .result-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 8px;
+  }
+  .result-amount {
+    font-family: var(--font-head);
+    font-size: clamp(36px, 8vw, 56px);
+    background: linear-gradient(90deg, #f0962a, #ff6929, #ffd566);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    line-height: 1;
+  }
+  .result-meta {
+    margin-top: 10px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.45);
+    font-weight: 300;
+  }
+  .result-chips {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .chip {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.65);
+    font-weight: 500;
+  }
+
+  /* ── KEYFRAMES ─────────────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(.88); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  @keyframes spin  { to { transform: rotate(360deg); } }
+  @keyframes pulse {
+    0%, 100% { transform: translateX(-50%) scale(1);   opacity: .6; }
+    50%       { transform: translateX(-50%) scale(1.18); opacity: 1; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-10px); }
+  }
+  @keyframes shimmerBg {
+    0%   { background-position: 0%   50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0%   50%; }
+  }
+
+  /* ── RESPONSIVE ────────────────────────────────── */
+  @media (max-width: 560px) {
+    .nav-links { display: none; }
+    .float-badge { display: none; }
+    .form-grid { grid-template-columns: 1fr; }
+    .card { padding: 28px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-pill">
+      <div class="nav-logo">A</div>
+      <div class="nav-links">
+        <a href="#" class="active">HOME</a>
+        <a href="#">FEATURES</a>
+        <a href="#">WORKS</a>
+        <a href="#">PRICING</a>
+      </div>
+      <button class="nav-cta">GET STARTED</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="glow-orb"></div>
+
+    <!-- top-right floating card -->
+    <div class="float-badge">
+      <strong>50K+</strong>
+      predictions made<br/>this month
+    </div>
+
+    <div class="trust-badge">
+      <div class="trust-avatars">
+        <span>AK</span><span>SR</span><span>MJ</span>
+      </div>
+      50k+ clients trust us
+    </div>
+
+    <h1 class="hero-eyebrow">SMARTER AI</h1>
+    <h2 class="hero-title">SALARY<br/>SOLUTION</h2>
+    <p class="hero-sub">Predict salaries using AI-powered insights &amp; real market data</p>
+  </section>
+
+  <!-- FORM -->
+  <div class="form-wrap">
+    <div class="card">
+
+      <div class="card-header">
+        <div class="card-icon">💡</div>
+        <div>
+          <div class="card-title">Salary Predictor</div>
+          <div class="card-subtitle">Fill in the details below to get your estimate</div>
+        </div>
+      </div>
+
+      <form id="salaryForm" onsubmit="predictSalary(event)">
+      <div class="form-grid">
+
+        <!-- Experience -->
+        <div class="field">
+          <label>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            Experience Level
+          </label>
+          <select id="exp" name="experience" required>
+            <option value="" disabled selected>Select Level</option>
+            <option value="EN">EN — Entry Level</option>
+            <option value="MI">MI — Mid Level</option>
+            <option value="SE">SE — Senior Level</option>
+            <option value="EX">EX — Executive</option>
+          </select>
+        </div>
+
+        <!-- Job Title -->
+        <div class="field">
+          <label>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+            Job Title
+          </label>
+          <select id="job" name="job" required>
+            <option value="" disabled selected>Select Role</option>
+            <option value="DS">Data Scientist</option>
+            <option value="DA">Data Analyst</option>
+            <option value="ML">ML Engineer</option>
+          </select>
+        </div>
+
+        <!-- Company Size -->
+        <div class="field">
+          <label>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Company Size
+          </label>
+          <select id="size" name="company_size" required>
+            <option value="" disabled selected>Select Size</option>
+            <option value="S">S — Small (1–50)</option>
+            <option value="M">M — Medium (51–250)</option>
+            <option value="L">L — Large (250+)</option>
+          </select>
+        </div>
+
+        <!-- Location -->
+        <div class="field">
+          <label>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+            Location
+          </label>
+          <select id="loc" name="location" required>
+            <option value="" disabled selected>Select Location</option>
+            <option value="US">🇺🇸 United States</option>
+            <option value="IN">🇮🇳 India</option>
+            <option value="UK">🇬🇧 United Kingdom</option>
+          </select>
+        </div>
+
+      </div><!-- /form-grid -->
+
+      <button type="submit" class="btn-predict" id="predictBtn">
+        <span class="btn-label">⚡ PREDICT SALARY</span>
+        <div class="spinner"></div>
+      </button>
+
+      <!-- OUTPUT -->
+      <div class="result-box" id="resultBox">
+        <div class="result-label">Model Prediction</div>
+        <div class="result-amount" id="resultAmount">₹0</div>
+        <div class="result-meta" id="resultMeta">Based on market data · AI powered estimate</div>
+        <div class="result-chips" id="resultChips"></div>
+      </div>
+      </form>
+
+    </div><!-- /card -->
+  </div><!-- /form-wrap -->
+
+</div><!-- /page -->
+
+<script>
+  /* ── Salary lookup table ─────────────────────── */
+  const salaries = {
+    // [exp][job][size][loc] → ₹ annual
+    EN: {
+      DS: { S: { US: 3800000, IN:  700000, UK: 2900000 },
+            M: { US: 4200000, IN:  800000, UK: 3200000 },
+            L: { US: 4800000, IN:  950000, UK: 3700000 } },
+      DA: { S: { US: 3200000, IN:  600000, UK: 2600000 },
+            M: { US: 3600000, IN:  700000, UK: 2900000 },
+            L: { US: 4000000, IN:  850000, UK: 3200000 } },
+      ML: { S: { US: 4200000, IN:  750000, UK: 3200000 },
+            M: { US: 4700000, IN:  900000, UK: 3600000 },
+            L: { US: 5300000, IN: 1050000, UK: 4100000 } },
+    },
+    MI: {
+      DS: { S: { US: 6500000, IN: 1200000, UK: 5000000 },
+            M: { US: 7200000, IN: 1500000, UK: 5600000 },
+            L: { US: 8500000, IN: 1800000, UK: 6400000 } },
+      DA: { S: { US: 5800000, IN: 1000000, UK: 4500000 },
+            M: { US: 6400000, IN: 1200000, UK: 5000000 },
+            L: { US: 7200000, IN: 1500000, UK: 5700000 } },
+      ML: { S: { US: 7200000, IN: 1300000, UK: 5500000 },
+            M: { US: 8200000, IN: 1600000, UK: 6200000 },
+            L: { US: 9500000, IN: 2000000, UK: 7200000 } },
+    },
+    SE: {
+      DS: { S: { US: 10000000, IN: 2200000, UK:  7500000 },
+            M: { US: 12000000, IN: 2800000, UK:  9000000 },
+            L: { US: 15000000, IN: 3500000, UK: 11500000 } },
+      DA: { S: { US:  9000000, IN: 1800000, UK:  6800000 },
+            M: { US: 10500000, IN: 2200000, UK:  8000000 },
+            L: { US: 12500000, IN: 2800000, UK:  9500000 } },
+      ML: { S: { US: 11000000, IN: 2500000, UK:  8500000 },
+            M: { US: 13500000, IN: 3200000, UK: 10000000 },
+            L: { US: 17000000, IN: 4000000, UK: 13000000 } },
+    },
+    EX: {
+      DS: { S: { US: 18000000, IN: 4500000, UK: 14000000 },
+            M: { US: 22000000, IN: 6000000, UK: 17000000 },
+            L: { US: 28000000, IN: 8000000, UK: 22000000 } },
+      DA: { S: { US: 15000000, IN: 3500000, UK: 11000000 },
+            M: { US: 18000000, IN: 4500000, UK: 14000000 },
+            L: { US: 22000000, IN: 6000000, UK: 17000000 } },
+      ML: { S: { US: 20000000, IN: 5000000, UK: 15500000 },
+            M: { US: 25000000, IN: 7000000, UK: 19000000 },
+            L: { US: 32000000, IN: 9500000, UK: 25000000 } },
+    },
+  };
+
+  const labels = {
+    exp: { EN:'Entry Level', MI:'Mid Level', SE:'Senior Level', EX:'Executive' },
+    job: { DS:'Data Scientist', DA:'Data Analyst', ML:'ML Engineer' },
+    size:{ S:'Small Co.', M:'Mid Co.', L:'Large Co.' },
+    loc: { US:'United States 🇺🇸', IN:'India 🇮🇳', UK:'United Kingdom 🇬🇧' },
+  };
+
+  function formatINR(n) {
+    // Format in Indian lakh/crore style
+    if (n >= 10000000) return '₹' + (n/10000000).toFixed(1) + ' Cr';
+    if (n >= 100000)   return '₹' + (n/100000).toFixed(1) + ' L';
+    return '₹' + n.toLocaleString('en-IN');
+  }
+
+  async function predictSalary(event) {
+    if (event) event.preventDefault();
+    const exp  = document.getElementById('exp').value;
+    const job  = document.getElementById('job').value;
+    const size = document.getElementById('size').value;
+    const loc  = document.getElementById('loc').value;
+
+    if (!exp || !job || !size || !loc) {
+      shakeCard(); return;
+    }
+
+    const btn = document.getElementById('predictBtn');
+    btn.classList.add('loading');
+
+    try {
+      const response = await fetch('/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ experience: exp, job: job, company_size: size, location: loc })
+      });
+      if (!response.ok) throw new Error('Network response was not ok');
+      const data = await response.json();
+      btn.classList.remove('loading');
+
+      // display
+      document.getElementById('resultAmount').textContent = formatINR(data.salary);
+      document.getElementById('resultMeta').textContent   =
+        `Market estimate · ${labels.job[job]} · AI-powered`;
+
+      const chips = document.getElementById('resultChips');
+      chips.innerHTML = [
+        labels.exp[exp], labels.job[job], labels.size[size], labels.loc[loc]
+      ].map(t => `<span class="chip">${t}</span>`).join('');
+
+      const box = document.getElementById('resultBox');
+      box.classList.remove('visible');
+      void box.offsetWidth; // reflow to re-trigger animation
+      box.classList.add('visible');
+
+    } catch (error) {
+      console.error(error);
+      btn.classList.remove('loading');
+      shakeCard();
+    }
+  }
+
+  function shakeCard() {
+    const card = document.querySelector('.card');
+    card.style.animation = 'none';
+    card.style.transform = 'translateX(0)';
+    let s = 0;
+    const shake = setInterval(() => {
+      s++;
+      card.style.transform = s % 2 === 0 ? 'translateX(6px)' : 'translateX(-6px)';
+      if (s > 6) { clearInterval(shake); card.style.transform = 'translateX(0)'; }
+    }, 55);
+  }
+</script>
+</body>
+</html>
